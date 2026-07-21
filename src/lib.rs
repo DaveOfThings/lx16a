@@ -1,4 +1,4 @@
-use std::{io::{Error, ErrorKind, Read, Write}, sync::Mutex};
+use std::{io::{Error, ErrorKind, Read, Write}, sync::{Arc, Mutex}};
 use byteorder::{ByteOrder, LittleEndian};
 
 // TODO-DW : Add support for direction control?
@@ -13,15 +13,16 @@ impl<'a, T: Read+Write> Lx16aBus<T> {
     }
 
     // Get the "broadcast" servo
-    pub fn broadcast(&'a self) -> Lx16a<'a, T> {
+    pub fn broadcast(self: Arc<Self>) -> Lx16a<T> {
         const BROADCAST_ID: u8 = 254;
 
-        Lx16a::new(BROADCAST_ID, self)
+        Lx16a::new(BROADCAST_ID, self.clone())
     }
 
     // Get an individual servo
-    pub fn servo(&'a self, id: u8) -> Lx16a<'a, T> {
-        Lx16a::new(id, self)
+    pub fn servo(self: &Arc<Self>, id: u8) -> Lx16a<T> {
+        let bus = self.clone();
+        Lx16a::new(id, bus)
     }
 
     // Write data
@@ -58,16 +59,16 @@ pub enum Lx16aMode {
 }
 
 // Implement interface to one LX-16a servo on a bus.
-pub struct Lx16a<'a, T: Read+Write> {
+pub struct Lx16a<T: Read+Write> {
     id: u8, 
-    bus: &'a Lx16aBus<T>,
+    bus: Arc<Lx16aBus<T>>,
 }
 
-impl<'a, T: Read+Write> Lx16a<'a, T> {
+impl<'a, T: Read+Write> Lx16a<T> {
     // Private new method, used by Lx16aBus.
     // To create a servo, first create an Lx16aBus, then use servo() factory method.
-    fn new(id: u8, bus: &'a Lx16aBus<T>) -> Lx16a<'a, T> {
-        Lx16a { id, bus }
+    fn new(id: u8, bus: Arc<Lx16aBus<T>>) -> Self {
+        Self { id, bus }
     }
 
     // Get the ID associated with this servo
