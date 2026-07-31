@@ -316,7 +316,7 @@ impl<'a, T: Read+Write> Lx16a<T> {
             // For Servo mode, params should all be 0, which they already are.
         }
 
-        println!("Writing mode as {:02x} {:02x} {:02x} {:02x}", params[0], params[1], params[2], params[3]);
+        // println!("Writing mode as {:02x} {:02x} {:02x} {:02x}", params[0], params[1], params[2], params[3]);
         self.write(self.id, SERVO_OR_MOTOR_MODE_WRITE, &params)?;
 
         Ok(())
