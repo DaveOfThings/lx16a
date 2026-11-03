@@ -1,3 +1,5 @@
+pub mod async_lx16a;
+
 use std::{io::{Error, ErrorKind, Read, Write}, sync::{Arc, Mutex}};
 use byteorder::{ByteOrder, LittleEndian};
 
